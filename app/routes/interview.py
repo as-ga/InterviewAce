@@ -21,6 +21,73 @@ from app.services.gemini import (
 interview = Blueprint("interview", __name__)
 
 
+# ==========================
+# Helper functions (_get_messages, _generate_report, _generate_first_ai_message)
+# ==========================
+def _get_messages(interview_id):
+    return (
+        Message.query
+        .filter_by(interview_id=interview_id)
+        .order_by(Message.created_at)
+        .all()
+    )
+
+
+def _generate_report(interview):
+    if interview.report:
+        return interview.report
+
+    messages = _get_messages(interview.id)
+    result = evaluate_interview(interview, messages)
+
+    report = Report(
+        interview_id=interview.id,
+        technical=result["technical"],
+        communication=result["communication"],
+        confidence=result["confidence"],
+        problem_solving=result["problem_solving"],
+        overall=result["overall"],
+        strengths="\n".join(result["strengths"]),
+        weaknesses="\n".join(result["weaknesses"]),
+        recommendations="\n".join(result["recommendations"]),
+    )
+
+    interview.status = "completed"
+    interview.completed_at = datetime.utcnow()
+    interview.overall_score = result["overall"]
+
+    db.session.add(report)
+    db.session.commit()
+
+    return report
+
+
+def _generate_first_ai_message(interview):
+
+    question = generate_first_question(
+        role=interview.role,
+        experience=interview.experience,
+        difficulty=interview.difficulty,
+        skills=interview.skills,
+    )
+
+    message = Message(
+        interview_id=interview.id,
+        sender="AI",
+        message=question["question"],
+        question_type="MAIN",
+    )
+
+    db.session.add(message)
+    db.session.commit()
+
+    return message
+
+# ==========================
+# Routes
+# ==========================
+
+
 @interview.route("/create", methods=["GET", "POST"])
 @login_required
 def create():
@@ -65,11 +132,13 @@ def create():
 def room(interview_id):
 
     interview = Interview.query.get_or_404(interview_id)
-
     if interview.user_id != current_user.id:
         abort(403)
 
+    # Interview already completed
     if interview.status == "completed":
+        if not interview.report:
+            _generate_report(interview)
         return redirect(url_for("routes_bp.report.view", interview_id=interview.id))
 
     if request.method == "POST":
@@ -79,109 +148,55 @@ def room(interview_id):
             return redirect(url_for("routes_bp.interview.room", interview_id=interview.id))
 
         # Save user's answer
-        user_message = Message(
-            interview_id=interview.id,
-            sender="USER",
-            message=answer,
+        db.session.add(
+            Message(interview_id=interview.id, sender="USER", message=answer)
         )
-
-        db.session.add(user_message)
         db.session.commit()
 
-        # Count AI questions
+        # Number of AI questions asked
         ai_questions = Message.query.filter_by(
             interview_id=interview.id,
-            sender="AI"
+            sender="AI",
         ).count()
 
-        # Interview completed
+        # Interview finished
         if ai_questions >= interview.total_questions:
-
-            messages = (
-                Message.query
-                .filter_by(interview_id=interview.id)
-                .order_by(Message.created_at)
-                .all()
-            )
-
-            report = evaluate_interview(
-                interview,
-                messages,
-            )
-
-            report_obj = Report(
-                interview_id=interview.id,
-                technical=report["technical"],
-                communication=report["communication"],
-                confidence=report["confidence"],
-                problem_solving=report["problem_solving"],
-                overall=report["overall"],
-                strengths="\n".join(report["strengths"]),
-                weaknesses="\n".join(report["weaknesses"]),
-                recommendations="\n".join(report["recommendations"]),
-            )
-
-            db.session.add(report_obj)
 
             interview.status = "completed"
             interview.completed_at = datetime.utcnow()
-            interview.overall_score = report["overall"]
 
             db.session.commit()
+            _generate_report(interview)
 
-            return redirect(
-                url_for(
-                    "routes_bp.report.view",
-                    interview_id=interview.id,
-                )
-            )
+            return redirect(url_for("routes_bp.report.view", interview_id=interview.id))
 
-        # Get conversation
-        messages = (
-            Message.query
-            .filter_by(interview_id=interview.id)
-            .order_by(Message.created_at)
-            .all()
-        )
-
-        # Generate next question
+        # Generate next AI question
         next_question = generate_next_question(
             interview,
-            messages,
+            _get_messages(interview.id)
         )
 
-        ai_message = Message(
-            interview_id=interview.id,
-            sender="AI",
-            message=next_question,
-            question_type="MAIN",
-        )
-
-        db.session.add(ai_message)
-        db.session.commit()
-
-        return redirect(
-            url_for(
-                "routes_bp.interview.room",
+        db.session.add(
+            Message(
                 interview_id=interview.id,
+                sender="AI",
+                message=next_question,
+                question_type="MAIN",
             )
         )
 
-    messages = (
-        Message.query
-        .filter_by(interview_id=interview.id)
-        .order_by(Message.created_at)
-        .all()
-    )
+        db.session.commit()
 
-    current_question = (
-        Message.query
-        .filter_by(
-            interview_id=interview.id,
-            sender="AI",
-        )
-        .count()
-    )
+        return redirect(url_for("routes_bp.interview.room", interview_id=interview.id))
+
+    messages = _get_messages(interview.id)
+
+    # Safety check (first question missing)
+    if not messages:
+        _generate_first_ai_message(interview)
+        messages = _get_messages(interview.id)
+
+    current_question = sum(1 for message in messages if message.sender == "AI")
 
     return render_template(
         "interview/interview.html",

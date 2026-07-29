@@ -1,5 +1,5 @@
 from flask import Flask
-from app.extensions import db, migrate
+from app.extensions import db, migrate, login_manager
 from app.config import Config
 
 
@@ -9,9 +9,11 @@ def create_app(config_object: type = Config) -> Flask:
 
     db.init_app(app)
     migrate.init_app(app, db)
+    login_manager.init_app(app)
+
+    from app.models import load_user
 
     from app.routes import routes_bp
-
-    app.register_blueprint(routes_bp, url_prefix="/")
+    app.register_blueprint(routes_bp)
 
     return app

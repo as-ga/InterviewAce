@@ -1,3 +1,4 @@
+from app.extensions import login_manager
 from flask_login import UserMixin
 from datetime import datetime
 from app.extensions import db
@@ -8,6 +9,11 @@ class TimestampMixin:
     updated_at = db.Column(
         db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow
     )
+
+
+@login_manager.user_loader
+def load_user(user_id):
+    return db.session.get(User, int(user_id))
 
 
 class User(UserMixin, db.Model, TimestampMixin):

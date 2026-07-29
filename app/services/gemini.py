@@ -41,9 +41,7 @@ def generate_first_question(role, experience, difficulty, skills):
     """
 
     response = get_client().models.generate_content(
-        model="gemini-2.5-flash",
-        contents=prompt,
-    )
+        model=current_app.config["GEMINI_MODEL"], contents=prompt)
 
     text = response.text.strip() or "{}"
 
@@ -77,9 +75,7 @@ def generate_next_question(interview, messages):
         Experience: {interview.experience}
         Difficulty: {interview.difficulty}
 
-        Previous Conversation:
-
-        {conversation}
+        Previous Conversation: {conversation}
 
         Instructions:
 
@@ -96,6 +92,52 @@ def generate_next_question(interview, messages):
     """
 
     response = get_client().models.generate_content(
-        model="gemini-2.5-flash", contents=prompt)
+        model=current_app.config["GEMINI_MODEL"], contents=prompt)
 
     return response.text.strip()
+
+
+def evaluate_interview(interview, messages):
+    conversation = ""
+
+    for msg in messages:
+        conversation += f"{msg.sender}: {msg.message}\n\n"
+
+    prompt = f"""
+        You are an expert technical interviewer.
+
+        Candidate Details:
+        Role: {interview.role}
+        Experience: {interview.experience}
+        Difficulty: {interview.difficulty}
+        Interview Transcript: {conversation}
+
+        Evaluate the candidate objectively.
+
+        Return ONLY valid JSON.
+
+        {{
+          "technical": 0,
+          "communication": 0,
+          "problem_solving": 0,
+          "confidence": 0,
+          "overall": 0,
+          "strengths": [
+            "..."
+          ],
+          "weaknesses": [
+            "..."
+          ],
+          "recommendations": [
+            "..."
+          ]
+        }}
+    """
+
+    response = get_client().models.generate_content(
+        model=current_app.config["GEMINI_MODEL"],
+        contents=prompt,
+        config={"response_mime_type": "application/json"}
+    )
+
+    return json.loads(response.text)

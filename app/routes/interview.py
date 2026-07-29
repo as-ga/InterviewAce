@@ -1,3 +1,4 @@
+from datetime import datetime
 from flask import (
     Blueprint,
     render_template,
@@ -60,59 +61,112 @@ def room(interview_id):
 
     interview = Interview.query.get_or_404(interview_id)
 
+    # User can access only their own interview
     if interview.user_id != current_user.id:
         abort(403)
 
+    # If interview already completed
+    if interview.status == "completed":
+        return redirect(url_for("routes_bp.interview.completed", interview_id=interview.id))
+
     if request.method == "POST":
-        answer = request.form["answer"].strip()
-        if answer:
-            # Save user's answer
-            user_message = Message(
-                interview_id=interview.id,
-                sender="USER",
-                message=answer,
-            )
+        answer = request.form.get("answer", "").strip()
 
-            db.session.add(user_message)
+        if not answer:
+            return redirect(url_for("routes_bp.interview.room", interview_id=interview.id))
+
+        # Save user's answer
+        user_message = Message(
+            interview_id=interview.id,
+            sender="USER",
+            message=answer
+        )
+
+        db.session.add(user_message)
+        db.session.commit()
+
+        # Count AI questions
+        ai_questions = Message.query.filter_by(
+            interview_id=interview.id,
+            sender="AI"
+        ).count()
+
+        # Interview finished?
+        if ai_questions >= interview.total_questions:
+
+            interview.status = "completed"
+            interview.completed_at = datetime.utcnow()
+
             db.session.commit()
 
-            # Count AI questions asked
-            ai_questions = Message.query.filter_by(
-                interview_id=interview.id,
-                sender="AI",
-            ).count()
-
-            # Interview finished?
-            if ai_questions >= interview.total_questions:
-                interview.status = "COMPLETED"
-                db.session.commit()
-
-                return redirect(url_for("routes_bp.dashboard.dashboard"))
-
-            # Conversation history
-            messages = (
-                Message.query
-                .filter_by(interview_id=interview.id)
-                .order_by(Message.created_at)
-                .all()
+            return redirect(
+                url_for(
+                    "routes_bp.interview.completed",
+                    interview_id=interview.id
+                )
             )
 
-            # Generate next AI question
-            next_question = generate_next_question(interview, messages)
+        # Get full conversation
+        messages = (
+            Message.query
+            .filter_by(interview_id=interview.id)
+            .order_by(Message.created_at)
+            .all()
+        )
 
-            ai_message = Message(
+        # Generate next AI question
+        next_question = generate_next_question(
+            interview,
+            messages,
+        )
+
+        ai_message = Message(
+            interview_id=interview.id,
+            sender="AI",
+            message=next_question,
+            question_type="MAIN",
+        )
+
+        db.session.add(ai_message)
+        db.session.commit()
+
+        return redirect(
+            url_for(
+                "routes_bp.interview.room",
                 interview_id=interview.id,
-                sender="AI",
-                message=next_question,
-                question_type="MAIN",
             )
+        )
 
-            db.session.add(ai_message)
-            db.session.commit()
+    messages = (
+        Message.query
+        .filter_by(interview_id=interview.id)
+        .order_by(Message.created_at)
+        .all()
+    )
 
-        return redirect(url_for("routes_bp.interview.room", interview_id=interview.id))
+    current_question = (
+        Message.query
+        .filter_by(
+            interview_id=interview.id,
+            sender="AI",
+        )
+        .count()
+    )
 
-    messages = Message.query.filter_by(
-        interview_id=interview.id).order_by(Message.created_at).all()
+    return render_template(
+        "interview/interview.html",
+        interview=interview,
+        messages=messages,
+        current_question=current_question,
+    )
 
-    return render_template("interview/interview.html", interview=interview, messages=messages)
+
+@interview.route("/<int:interview_id>/completed")
+@login_required
+def completed(interview_id):
+
+    interview = Interview.query.get_or_404(interview_id)
+    if interview.user_id != current_user.id:
+        abort(403)
+
+    return render_template("interview/completed.html", interview=interview)

@@ -44,7 +44,10 @@ class Interview(db.Model, TimestampMixin):
     interview_type = db.Column(db.String(20), nullable=False)
     total_questions = db.Column(db.Integer, nullable=False)
     skills = db.Column(db.Text)
-    status = db.Column(Enum("pending"), default="pending")
+    status = db.Column(
+        Enum("pending", "completed", name="interview_status"),
+        default="pending"
+    )
     overall_score = db.Column(db.Integer)
     started_at = db.Column(db.DateTime)
     completed_at = db.Column(db.DateTime)

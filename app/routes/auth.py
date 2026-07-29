@@ -66,7 +66,7 @@ def register():
 
         login_user(user)
         flash("Registration successful!", "success")
-        return redirect(url_for("routes_bp.auth.loginauth.login"))
+        return redirect(url_for("routes_bp.auth.login"))
 
     return render_template("auth/register.html")
 

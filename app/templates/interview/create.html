@@ -1,0 +1,60 @@
+{% extends "base.html" %} {% block content %}
+
+<div class="container mt-5">
+  <h2>Create Interview</h2>
+
+  <form method="POST">
+    <div class="mb-3">
+      <label>Role</label>
+
+      <select class="form-select" name="role">
+        <option>Frontend Developer</option>
+        <option>Backend Developer</option>
+        <option>Full Stack Developer</option>
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label>Experience</label>
+
+      <select class="form-select" name="experience">
+        <option>Fresher</option>
+        <option>0-2 Years</option>
+        <option>2-5 Years</option>
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label>Difficulty</label>
+
+      <select class="form-select" name="difficulty">
+        <option>Easy</option>
+        <option>Medium</option>
+        <option>Hard</option>
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label>Interview Type</label>
+
+      <select class="form-select" name="interview_type">
+        <option>Quick</option>
+        <option>Adaptive</option>
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label>Total Questions</label>
+
+      <select class="form-select" name="total_questions">
+        <option value="5">5</option>
+        <option value="10">10</option>
+        <option value="15">15</option>
+      </select>
+    </div>
+
+    <button class="btn btn-success">Start Interview</button>
+  </form>
+</div>
+
+{% endblock %}

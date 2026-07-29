@@ -16,4 +16,7 @@ def create_app(config_object: type = Config) -> Flask:
     from app.routes import routes_bp
     app.register_blueprint(routes_bp)
 
+    with app.app_context():
+        db.create_all()
+
     return app

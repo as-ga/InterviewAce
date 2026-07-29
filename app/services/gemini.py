@@ -1,3 +1,5 @@
+import time
+from google.genai.errors import ServerError
 import json
 from google import genai
 from flask import current_app
@@ -141,3 +143,62 @@ def evaluate_interview(interview, messages):
     )
 
     return json.loads(response.text)
+
+
+def evaluate_interview(interview, messages):
+
+    conversation = ""
+
+    for msg in messages:
+        conversation += f"{msg.sender}: {msg.message}\n\n"
+
+    prompt = f"""
+        You are an experienced technical interviewer.
+
+        Evaluate the following interview objectively.
+
+        Role: {interview.role}
+        Experience: {interview.experience}
+        Difficulty: {interview.difficulty}
+
+        Interview Transcript:
+
+        {conversation}
+
+        Return ONLY valid JSON.
+
+        {{
+          "technical": 85,
+          "communication": 80,
+          "problem_solving": 88,
+          "confidence": 82,
+          "overall": 84,
+          "strengths": [
+            "Strong understanding of core concepts",
+            "Explains ideas clearly"
+          ],
+          "weaknesses": [
+            "Needs better optimization knowledge",
+            "Should improve edge case handling"
+          ],
+          "recommendations": [
+            "Practice more coding interviews",
+            "Study system design fundamentals"
+          ]
+        }}
+    """
+
+    for attempt in range(3):
+        try:
+            response = get_client().models.generate_content(
+                model=current_app.config["GEMINI_MODEL"],
+                contents=prompt,
+                config={"response_mime_type": "application/json"}
+            )
+
+            return json.loads(response.text)
+
+        except ServerError:
+            if attempt == 2:
+                raise
+            time.sleep(2)

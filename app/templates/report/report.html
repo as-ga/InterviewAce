@@ -1,0 +1,63 @@
+{% extends "base.html" %} {% block content %}
+
+<div class="container mt-5">
+  <h1 class="mb-4">Interview Report</h1>
+
+  <div class="card mb-4">
+    <div class="card-body text-center">
+      <h2>{{ report.overall }}/100</h2>
+      <p>Overall Score</p>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card mb-3">
+        <div class="card-body">
+          <h5>Technical</h5>
+          {{ report.technical }}/100
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card mb-3">
+        <div class="card-body">
+          <h5>Communication</h5>
+          {{ report.communication }}/100
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card mb-3">
+        <div class="card-body">
+          <h5>Problem Solving</h5>
+          {{ report.problem_solving }}/100
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card mb-3">
+        <div class="card-body">
+          <h5>Confidence</h5>
+          {{ report.confidence }}/100
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr />
+
+  <h3>Strengths</h3>
+  <pre>{{ report.strengths }}</pre>
+
+  <h3>Weaknesses</h3>
+  <pre>{{ report.weaknesses }}</pre>
+
+  <h3>Recommendations</h3>
+  <pre>{{ report.recommendations }}</pre>
+</div>
+
+{% endblock %}

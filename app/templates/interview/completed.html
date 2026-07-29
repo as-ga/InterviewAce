@@ -1,0 +1,15 @@
+{% extends "base.html" %} {% block content %}
+
+<div class="container mt-5 text-center">
+  <h1>🎉 Interview Completed</h1>
+
+  <p class="lead">
+    Congratulations! You have successfully completed your interview.
+  </p>
+
+  <a href="{{ url_for('routes_bp.dashboard.index') }}" class="btn btn-primary">
+    Back to Dashboard
+  </a>
+</div>
+
+{% endblock %}

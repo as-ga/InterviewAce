@@ -1,0 +1,147 @@
+{% extends "base.html" %} {% block content %}
+
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2>Welcome, {{ current_user.name }} 👋</h2>
+      <p class="text-muted mb-0">
+        Practice AI interviews and track your progress.
+      </p>
+    </div>
+
+    <a
+      href="{{ url_for('routes_bp.interview.create') }}"
+      class="btn btn-primary"
+    >
+      + New Interview
+    </a>
+  </div>
+
+  <div class="row g-4 mb-5">
+    <div class="col-md-3">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h6 class="text-muted">Total Interviews</h6>
+          <h2>{{ total }}</h2>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h6 class="text-muted">Completed</h6>
+          <h2>{{ completed }}</h2>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h6 class="text-muted">Average Score</h6>
+          <h2>{{ average }}%</h2>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h6 class="text-muted">Best Score</h6>
+          <h2>{{ best }}%</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-header">
+      <h5 class="mb-0">Interview History</h5>
+    </div>
+
+    <div class="card-body p-0">
+      {% if interviews %}
+
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Role</th>
+            <th>Difficulty</th>
+            <th>Status</th>
+            <th>Score</th>
+            <th>Date</th>
+            <th></th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for interview in interviews %}
+
+          <tr>
+            <td>{{ interview.role }}</td>
+
+            <td>{{ interview.difficulty|title }}</td>
+
+            <td>
+              {% if interview.status == "completed" %}
+
+              <span class="badge bg-success"> Completed </span>
+
+              {% else %}
+
+              <span class="badge bg-warning text-dark"> Pending </span>
+
+              {% endif %}
+            </td>
+
+            <td>
+              {% if interview.overall_score %} {{ interview.overall_score }}% {%
+              else %} — {% endif %}
+            </td>
+
+            <td>{{ interview.created_at.strftime("%d %b %Y") }}</td>
+
+            <td>
+              {% if interview.status == "completed" %}
+
+              <a
+                href="{{ url_for('routes_bp.report.view', interview_id=interview.id) }}"
+                class="btn btn-sm btn-outline-primary"
+              >
+                View Report
+              </a>
+
+              {% else %}
+
+              <a
+                href="{{ url_for('routes_bp.interview.room', interview_id=interview.id) }}"
+                class="btn btn-sm btn-primary"
+              >
+                Continue
+              </a>
+
+              {% endif %}
+            </td>
+          </tr>
+
+          {% endfor %}
+        </tbody>
+      </table>
+
+      {% else %}
+
+      <div class="text-center py-5">
+        <h5>No interviews yet</h5>
+
+        <p class="text-muted">
+          Start your first AI interview to see your progress.
+        </p>
+      </div>
+
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}

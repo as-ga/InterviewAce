@@ -1,6 +1,5 @@
-
-from flask_login import login_required, current_user
 from flask import Blueprint, render_template
+from flask_login import login_required, current_user
 
 dashboard = Blueprint("dashboard", __name__)
 
@@ -8,21 +7,42 @@ dashboard = Blueprint("dashboard", __name__)
 @dashboard.route("/")
 @login_required
 def index():
-    interviews = current_user.interviews
+
+    interviews = sorted(
+        current_user.interviews,
+        key=lambda interview: interview.created_at,
+        reverse=True,
+    )
 
     total = len(interviews)
 
-    if total:
-        avg = sum(i.overall_score or 0 for i in interviews) / total
-        best = max(i.overall_score or 0 for i in interviews)
+    completed = [
+        interview
+        for interview in interviews
+        if interview.status == "completed"
+    ]
+
+    completed_count = len(completed)
+
+    if completed_count:
+        average = round(
+            sum(interview.overall_score or 0 for interview in completed)
+            / completed_count
+        )
+
+        best = max(
+            interview.overall_score or 0
+            for interview in completed
+        )
     else:
-        avg = 0
+        average = 0
         best = 0
 
     return render_template(
-        "dashboard.html",
+        "dashboard/dashboard.html",
         interviews=interviews,
         total=total,
-        average=round(avg),
-        best=best
+        completed=completed_count,
+        average=average,
+        best=best,
     )

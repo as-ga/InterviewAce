@@ -1,15 +1,1 @@
-{% extends "base.html" %} {% block content %}
-
-<div class="container mt-5 text-center">
-  <h1>🎉 Interview Completed</h1>
-
-  <p class="lead">
-    Congratulations! You have successfully completed your interview.
-  </p>
-
-  <a href="{{ url_for('routes_bp.dashboard.index') }}" class="btn btn-primary">
-    Back to Dashboard
-  </a>
-</div>
-
-{% endblock %}
+{% extends "base.html" %}{% block title %}Interview completed | InterviewAce{% endblock %}{% block content %}<section class="completion-section"><div class="container"><div class="completion-card"><div class="completion-icon"><i class="bi bi-check-lg"></i></div><span class="eyebrow">Session complete</span><h1>You did it, {{ current_user.name.split()[0] }}!</h1><p>You completed your {{ interview.role }} practice interview. Each answer was a rep toward more confidence.</p><a href="{{ url_for('routes_bp.dashboard.index') }}" class="btn btn-primary btn-lg">Back to dashboard <i class="bi bi-arrow-right ms-2"></i></a></div></div></section>{% endblock %}

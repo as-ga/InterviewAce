@@ -1,14 +1,145 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>InterviewAce</title>
-  </head>
-  <body>
-    <div>
-      <h1>InterviewAce</h1>
-      <p>AI Based Interview</p>
+{% extends "base.html" %} {% block title %}InterviewAce — Practice smarter.
+Interview better.{% endblock %} {% block content %}
+<section class="hero-section">
+  <div class="hero-glow hero-glow-one"></div>
+  <div class="hero-glow hero-glow-two"></div>
+  <div class="container position-relative">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="eyebrow"
+          ><i class="bi bi-stars"></i> AI-powered interview practice</span
+        >
+        <h1>Walk into your next interview <span>ready.</span></h1>
+        <p class="hero-copy">
+          Practice realistic, role-specific interviews, get instant feedback,
+          and turn every answer into measurable progress.
+        </p>
+        <div class="d-flex flex-column flex-sm-row gap-3 hero-actions">
+          <a
+            class="btn btn-primary btn-lg"
+            href="{{ url_for('routes_bp.auth.register') }}"
+            >Start practicing free <i class="bi bi-arrow-right ms-2"></i></a
+          ><a class="btn btn-ghost btn-lg" href="#how-it-works"
+            ><i class="bi bi-play-circle me-2"></i>See how it works</a
+          >
+        </div>
+        <div class="hero-proof">
+          <div class="proof-avatars">
+            <span>A</span><span>R</span><span>S</span><span>M</span>
+          </div>
+          <p>
+            <strong>Build confidence</strong><br /><small
+              >one focused answer at a time</small
+            >
+          </p>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="hero-demo">
+          <div class="demo-topbar">
+            <span
+              ><i class="bi bi-record-circle text-danger"></i> Practice
+              session</span
+            ><span class="demo-timer">08:42</span>
+          </div>
+          <div class="demo-body">
+            <div class="demo-meta">
+              <span class="pill">Frontend Developer</span
+              ><span>Question 3 of 5</span>
+            </div>
+            <div class="demo-question">
+              <div class="ai-orb"><i class="bi bi-stars"></i></div>
+              <div>
+                <small>INTERVIEWER</small>
+                <h3>
+                  How would you improve the performance of a slow React
+                  application?
+                </h3>
+              </div>
+            </div>
+            <div class="demo-answer">
+              <span>Your answer</span>
+              <p>
+                I'd begin by profiling the application to identify the actual
+                bottleneck…
+              </p>
+              <div class="typing-line"><span></span></div>
+            </div>
+            <div class="demo-footer">
+              <span><i class="bi bi-shield-check"></i> Private practice</span
+              ><button class="btn btn-primary" type="button">
+                Submit answer <i class="bi bi-arrow-up-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-  </body>
-</html>
+  </div>
+</section>
+<section class="section-pad" id="how-it-works">
+  <div class="container">
+    <div class="section-heading text-center">
+      <span class="eyebrow">A better way to prepare</span>
+      <h2>From practice to progress in three steps</h2>
+      <p>
+        No generic question lists. Every session adapts to the role and
+        challenge level you choose.
+      </p>
+    </div>
+    <div class="row g-4 mt-3">
+      <div class="col-md-4">
+        <div class="feature-card">
+          <span class="step-number">01</span>
+          <div class="feature-icon violet"><i class="bi bi-sliders"></i></div>
+          <h3>Set your target</h3>
+          <p>
+            Choose your role, experience level, difficulty, and session length.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card featured">
+          <span class="step-number">02</span>
+          <div class="feature-icon blue"><i class="bi bi-chat-dots"></i></div>
+          <h3>Practice with AI</h3>
+          <p>
+            Answer realistic questions in a calm, distraction-free interview
+            room.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card">
+          <span class="step-number">03</span>
+          <div class="feature-icon green">
+            <i class="bi bi-graph-up-arrow"></i>
+          </div>
+          <h3>Learn from feedback</h3>
+          <p>
+            See clear scores, strengths, growth areas, and practical next steps.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-panel">
+      <div>
+        <span class="eyebrow light">Your next interview starts here</span>
+        <h2>Ready to turn nerves into confidence?</h2>
+        <p>
+          Create your first personalized practice session in less than a minute.
+        </p>
+      </div>
+      <a
+        class="btn btn-light btn-lg"
+        href="{{ url_for('routes_bp.auth.register') }}"
+        >Create free account <i class="bi bi-arrow-right ms-2"></i
+      ></a>
+    </div>
+  </div>
+</section>
+{% endblock %}

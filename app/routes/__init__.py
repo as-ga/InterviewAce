@@ -1,8 +1,8 @@
 from flask import Blueprint
 
-from app.routes.home import home
 from app.routes.auth import auth
 from app.routes.dashboard import dashboard
+from app.routes.home import home
 from app.routes.interview import interview
 from app.routes.report import report
 

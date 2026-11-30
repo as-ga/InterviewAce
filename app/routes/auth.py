@@ -2,18 +2,17 @@
 
 from flask import (
     Blueprint,
+    flash,
+    redirect,
     render_template,
     request,
-    redirect,
     url_for,
-    flash,
 )
-
 from flask_login import (
+    current_user,
+    login_required,
     login_user,
     logout_user,
-    login_required,
-    current_user,
 )
 
 from app.extensions import db

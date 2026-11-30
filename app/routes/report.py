@@ -1,13 +1,7 @@
-from flask import (
-    Blueprint,
-    render_template,
-    abort,
-    redirect,
-    url_for
-)
-from flask_login import login_required, current_user
+from flask import Blueprint, abort, redirect, render_template, url_for
+from flask_login import current_user, login_required
 
-from app.models import Interview
+from app.models import Interview, Message
 
 report = Blueprint("report", __name__)
 
@@ -24,4 +18,16 @@ def view(interview_id):
     if not interview.report:
         return redirect(url_for("routes_bp.interview.room", interview_id=interview.id))
 
-    return render_template("report/report.html", interview=interview, report=interview.report)
+    messages = (
+        Message.query
+        .filter_by(interview_id=interview.id)
+        .order_by(Message.created_at, Message.id)
+        .all()
+    )
+
+    return render_template(
+        "report/report.html",
+        interview=interview,
+        report=interview.report,
+        messages=messages,
+    )

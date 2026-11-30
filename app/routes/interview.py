@@ -1,21 +1,14 @@
-from flask_login import login_required, current_user
-from app.models import Interview, Message, Report
-from app.extensions import db
 from datetime import datetime
 
-from flask import (
-    Blueprint,
-    render_template,
-    request,
-    redirect,
-    url_for,
-    abort
-)
+from flask import Blueprint, abort, redirect, render_template, request, url_for
+from flask_login import current_user, login_required
 
+from app.extensions import db
+from app.models import Interview, Message, Report
 from app.services.gemini import (
+    evaluate_interview,
     generate_first_question,
     generate_next_question,
-    evaluate_interview
 )
 
 interview = Blueprint("interview", __name__)

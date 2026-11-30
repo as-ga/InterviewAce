@@ -1,63 +1,35 @@
-{% extends "base.html" %} {% block content %}
+{% extends "base.html" %}{% block title %}Interview report | InterviewAce{% endblock %}{% block content %}
+<section class="report-section"><div class="container"><a class="back-link" href="{{ url_for('routes_bp.dashboard.index') }}"><i class="bi bi-arrow-left"></i> Back to dashboard</a><div class="report-heading"><div><span class="eyebrow"><i class="bi bi-clipboard-data"></i> Performance report</span><h1>{{ interview.role }}</h1><p>{{ interview.difficulty|title }} · {{ interview.experience }} · Completed {{ interview.completed_at.strftime('%d %b %Y') if interview.completed_at else '' }}</p></div><div class="overall-score"><div class="score-ring" style="--score: {{ report.overall }}"><span><strong>{{ report.overall }}</strong><small>/100</small></span></div><div><strong>Overall score</strong><span>{% if report.overall >= 80 %}Excellent work{% elif report.overall >= 60 %}Good foundation{% else %}Keep practicing{% endif %}</span></div></div></div>
+<div class="row g-3 score-grid"><div class="col-sm-6 col-lg-3"><div class="metric-card"><div><span>Technical</span><strong>{{ report.technical }}</strong></div><div class="metric-bar"><span style="width: {{ report.technical }}%"></span></div></div></div><div class="col-sm-6 col-lg-3"><div class="metric-card"><div><span>Communication</span><strong>{{ report.communication }}</strong></div><div class="metric-bar"><span style="width: {{ report.communication }}%"></span></div></div></div><div class="col-sm-6 col-lg-3"><div class="metric-card"><div><span>Problem solving</span><strong>{{ report.problem_solving }}</strong></div><div class="metric-bar"><span style="width: {{ report.problem_solving }}%"></span></div></div></div><div class="col-sm-6 col-lg-3"><div class="metric-card"><div><span>Confidence</span><strong>{{ report.confidence }}</strong></div><div class="metric-bar"><span style="width: {{ report.confidence }}%"></span></div></div></div></div>
+<div class="feedback-grid"><div class="feedback-card strengths"><div class="feedback-title"><span><i class="bi bi-stars"></i></span><div><h2>Your strengths</h2><p>What came through clearly</p></div></div><div class="feedback-copy">{{ report.strengths }}</div></div><div class="feedback-card growth"><div class="feedback-title"><span><i class="bi bi-graph-up-arrow"></i></span><div><h2>Growth areas</h2><p>Where to focus next</p></div></div><div class="feedback-copy">{{ report.weaknesses }}</div></div><div class="feedback-card recommendations"><div class="feedback-title"><span><i class="bi bi-compass"></i></span><div><h2>Recommended next steps</h2><p>A practical plan for your next session</p></div></div><div class="feedback-copy">{{ report.recommendations }}</div></div></div>
 
-<div class="container mt-5">
-  <h1 class="mb-4">Interview Report</h1>
-
-  <div class="card mb-4">
-    <div class="card-body text-center">
-      <h2>{{ report.overall }}/100</h2>
-      <p>Overall Score</p>
+{% if messages %}
+<div class="transcript-section">
+  <button class="transcript-toggle collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#interviewTranscript" aria-expanded="false" aria-controls="interviewTranscript">
+    <span class="transcript-toggle-main"><span class="transcript-icon"><i class="bi bi-chat-square-text"></i></span><span><strong>Interview transcript</strong><small>Revisit your questions and answers</small></span></span>
+    <span class="transcript-meta">{{ messages|selectattr('sender', 'equalto', 'AI')|list|length }} questions <i class="bi bi-chevron-down"></i></span>
+  </button>
+  <div class="collapse" id="interviewTranscript">
+    <div class="transcript-body">
+      {% set question = namespace(number=0) %}
+      {% for message in messages %}
+        {% if message.sender == "AI" %}
+          {% set question.number = question.number + 1 %}
+          <article class="transcript-turn question-turn">
+            <div class="turn-marker"><span>{{ question.number }}</span><i class="bi bi-stars"></i></div>
+            <div class="turn-content"><span class="turn-label">Question {{ question.number }}</span><p>{{ message.message }}</p></div>
+          </article>
+        {% else %}
+          <article class="transcript-turn answer-turn">
+            <div class="turn-marker"><i class="bi bi-person"></i></div>
+            <div class="turn-content"><span class="turn-label">Your answer</span><p>{{ message.message }}</p></div>
+          </article>
+        {% endif %}
+      {% endfor %}
     </div>
   </div>
-
-  <div class="row">
-    <div class="col-md-6">
-      <div class="card mb-3">
-        <div class="card-body">
-          <h5>Technical</h5>
-          {{ report.technical }}/100
-        </div>
-      </div>
-    </div>
-
-    <div class="col-md-6">
-      <div class="card mb-3">
-        <div class="card-body">
-          <h5>Communication</h5>
-          {{ report.communication }}/100
-        </div>
-      </div>
-    </div>
-
-    <div class="col-md-6">
-      <div class="card mb-3">
-        <div class="card-body">
-          <h5>Problem Solving</h5>
-          {{ report.problem_solving }}/100
-        </div>
-      </div>
-    </div>
-
-    <div class="col-md-6">
-      <div class="card mb-3">
-        <div class="card-body">
-          <h5>Confidence</h5>
-          {{ report.confidence }}/100
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <hr />
-
-  <h3>Strengths</h3>
-  <pre>{{ report.strengths }}</pre>
-
-  <h3>Weaknesses</h3>
-  <pre>{{ report.weaknesses }}</pre>
-
-  <h3>Recommendations</h3>
-  <pre>{{ report.recommendations }}</pre>
 </div>
+{% endif %}
 
+<div class="report-actions"><a href="{{ url_for('routes_bp.interview.create') }}" class="btn btn-primary btn-lg"><i class="bi bi-arrow-repeat me-2"></i>Practice again</a><a href="{{ url_for('routes_bp.dashboard.index') }}" class="btn btn-ghost btn-lg">View dashboard</a></div></div></section>
 {% endblock %}

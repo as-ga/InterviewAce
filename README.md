@@ -1,14 +1,9 @@
 # InterviewAce
 
-InterviewAce is an AI-powered mock interview platform built with Flask and Google Gemini. It creates role-specific interview questions, conducts a conversational practice session, evaluates the candidate, and produces a structured performance report with a complete question-and-answer transcript.
+[![InterviewAce](./docs/home.png)](https://www.youtube.com/watch?v=R9BvbU0fNgo)
+InterviewAce is an AI-powered mock interview platform built with Flask and Google Gemini. It creates role-specific interview questions, conducts a conversational practice session, evaluates the candidate, and produces a structured performance report with a complete question-and-answer transcript. The application includes authentication, interview history, progress statistics, responsive layouts, and persistent light/dark themes.
 
-Repository: [github.com/as-ga/InterviewAce](https://github.com/as-ga/InterviewAce)
-
-The application includes authentication, interview history, progress statistics, responsive layouts, and persistent light/dark themes.
-
-### Homepage
-
-![InterviewAce homepage](./docs/home.png)
+#### Video Demo: [Watch InterviewAce on YouTube](https://youtu.be/R9BvbU0fNgo)
 
 ## Features
 
@@ -36,18 +31,18 @@ The application includes authentication, interview history, progress statistics,
 
 ## Tech Stack
 
-| Layer | Technology |
-| --- | --- |
-| Backend | Python, Flask |
-| Templates | Jinja2 |
-| UI | HTML, custom CSS, Bootstrap 5, Bootstrap Icons |
-| Client-side behavior | Vanilla JavaScript |
-| AI | Google Gemini (`gemini-2.5-flash` by default) |
-| Database | SQLite by default, configurable through SQLAlchemy |
-| ORM | Flask-SQLAlchemy |
-| Authentication | Flask-Login, Werkzeug password hashing |
-| Database migrations | Flask-Migrate, Alembic |
-| Configuration | python-dotenv |
+| Layer                | Technology                                         |
+| -------------------- | -------------------------------------------------- |
+| Backend              | Python, Flask                                      |
+| Templates            | Jinja2                                             |
+| UI                   | HTML, custom CSS, Bootstrap 5, Bootstrap Icons     |
+| Client-side behavior | Vanilla JavaScript                                 |
+| AI                   | Google Gemini (`gemini-2.5-flash` by default)      |
+| Database             | SQLite by default, configurable through SQLAlchemy |
+| ORM                  | Flask-SQLAlchemy                                   |
+| Authentication       | Flask-Login, Werkzeug password hashing             |
+| Database migrations  | Flask-Migrate, Alembic                             |
+| Configuration        | python-dotenv                                      |
 
 ## Project Structure
 
@@ -129,17 +124,17 @@ Stores technical, communication, problem-solving, confidence, and overall scores
 
 ## Routes
 
-| Method | Route | Purpose | Authentication |
-| --- | --- | --- | --- |
-| `GET` | `/` | Public landing page | No |
-| `GET`, `POST` | `/auth/register` | Create an account | No |
-| `GET`, `POST` | `/auth/login` | Log in | No |
-| `GET` | `/auth/logout` | Log out | Yes |
-| `GET` | `/dashboard/` | View progress and interview history | Yes |
-| `GET`, `POST` | `/interview/create` | Configure and start an interview | Yes |
-| `GET`, `POST` | `/interview/<id>` | Continue the interview conversation | Yes |
-| `GET` | `/interview/<id>/completed` | Completion screen | Yes |
-| `GET` | `/report/<id>` | View scores, feedback, and transcript | Yes |
+| Method        | Route                       | Purpose                               | Authentication |
+| ------------- | --------------------------- | ------------------------------------- | -------------- |
+| `GET`         | `/`                         | Public landing page                   | No             |
+| `GET`, `POST` | `/auth/register`            | Create an account                     | No             |
+| `GET`, `POST` | `/auth/login`               | Log in                                | No             |
+| `GET`         | `/auth/logout`              | Log out                               | Yes            |
+| `GET`         | `/dashboard/`               | View progress and interview history   | Yes            |
+| `GET`, `POST` | `/interview/create`         | Configure and start an interview      | Yes            |
+| `GET`, `POST` | `/interview/<id>`           | Continue the interview conversation   | Yes            |
+| `GET`         | `/interview/<id>/completed` | Completion screen                     | Yes            |
+| `GET`         | `/report/<id>`              | View scores, feedback, and transcript | Yes            |
 
 Interview and report routes verify ownership, so users cannot access another user's sessions by changing an ID in the URL.
 
@@ -220,7 +215,7 @@ Never commit the `.env` file or expose API keys in source code. The repository's
 python run.py
 ```
 
-Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser.
+Open [http://127.0.0.1:8080](http://127.0.0.1:8080) in your browser.
 
 For Flask CLI development mode:
 
